@@ -8,7 +8,7 @@
   // ---------- words (the host picks the language, English is the fallback) ----------
   const WORDS = { en: {
     load: 'LOAD', play: 'PLAY', resume: 'RESUME', daily: 'DAILY', free: 'FREE SPIN', best: 'BEST', next: 'NEXT', turn: 'TURN',
-    after: 'AFTER LOAD', done: 'ALL CLEAN!', nextLoad: 'NEXT LOAD', full: 'DRUM IS FULL', again: 'TRY AGAIN', paused: 'PAUSED',
+    after: 'AFTER LOAD', done: 'ALL CLEAN!', nextLoad: 'NEXT LOAD', full: 'DRUM IS FULL', again: 'TRY AGAIN', dare: 'CHALLENGE A FRIEND', paused: 'PAUSED',
     over: 'START OVER', home: 'HOME', ad: 'WATCH AD', adGives: 'REMOVES 10 ITEMS', newBest: 'NEW BEST!', streak: 'DAY STREAK',
     nextIn: 'NEXT IN', unlocked: 'UNLOCKED', paint: 'NEW PAINT', fresh: 'FRESH!', chain: 'CHAIN', today: 'TODAY',
   } };
@@ -449,7 +449,7 @@
   function drawPanel() {
     btns = [];
     ctx.fillStyle = 'rgba(44,36,70,.62)'; ctx.fillRect(0, 0, W, H);
-    const ad = panel === 'over' && canRescue(), w = 600, rows = panel === 'pause' ? 3 : ad ? 3 : 2;
+    const ad = panel === 'over' && canRescue(), w = 600, dare = panel !== 'pause' && Platform.shareAvailable, rows = (panel === 'pause' || ad ? 3 : 2) + (dare ? 1 : 0);
     const head = panel === 'pause' ? 136 : panel === 'won' ? 330 : mode === 'load' ? 270 : mode === 'free' ? 306 : 372, h = head + rows * 122 + 30;
     const k = Math.min(1, (H - 40) / h), pop = k * (0.86 + 0.14 * smooth(n01(panelT * 6)));
     ctx.save(); ctx.translate(CX, H / 2); ctx.scale(pop, pop);
@@ -489,11 +489,17 @@
       if (ad) { button('ad', 0, y, bw, bh, P.TEAL, rescue, () => { A.icon(ctx, 'ad', -bw / 2 + 62, 0, 30, P.CREAM, 0.2); A.fitText(ctx, T.ad, 34, -14, 27, 320, P.CREAM, 'center', 1.4); A.fitText(ctx, T.adGives, 34, 19, 18, 320, P.CREAM, 'center', 1.25); }); y += gap; }
       if (panel === 'won') big('next', T.nextLoad, P.TEAL, () => between(() => begin('load', true)), 'next');
       else big('again', T.again, P.CORAL, () => between(() => begin(mode, true)), 'again');
+      if (dare) big('dare', T.dare, P.SKY, () => Platform.share(dareText()), 'share');
       big('gohome', T.home, P.PLUM, goHome, 'home');
     }
     ctx.restore();
     // buttons were laid out in panel space: bring them back to screen space
     for (let i = first; i < btns.length; i++) { const b = btns[i]; b.x = CX + b.x * pop; b.y = H / 2 + b.y * pop; b.w *= pop; b.h *= pop; }
+  }
+  // Only facts from the player's own save go in the message.
+  function dareText() {
+    if (mode === 'load') return 'I am on load ' + G.cfg.n + ' in Tumble Togs. How far can you get?';
+    return 'I scored ' + fmt(G.score) + ' in Tumble Togs' + (mode === 'daily' ? ' today. Same puzzle for you: can you beat it?' : '. Can you beat it?');
   }
   function untilNext() {
     const s = Math.max(0, Math.ceil((DAY - (nowMs() % DAY)) / 1000)), z = (v) => String(v).padStart(2, '0');

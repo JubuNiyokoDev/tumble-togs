@@ -2,9 +2,9 @@
 // The game only talks to window.Platform, never to a host SDK directly.
 (function () {
   // [not-playgama]
-  // AdsGram rewarded block id, from partner.adsgram.ai (public, not a secret). Empty = no ads yet.
-  const ADSGRAM_BLOCK_ID = '';
-  const BOT_LINK = '';               // no bot yet: sharing stays off while this is empty
+  // AdsGram rewarded block id, from partner.adsgram.ai (public, not a secret).
+  const ADSGRAM_BLOCK_ID = '67166';
+  const BOT_LINK = 'https://t.me/TumbleTogsBot/play';
   // [/not-playgama]
   const TITLE = 'Tumble Togs', SAVE_KEY = 'tumble_togs_save';
 
