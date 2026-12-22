@@ -14,6 +14,14 @@
     { at: 13, body: '#FFF0C2', rim: LEAF, wall: '#C9DB98', tile: '#BDD189' },
     { at: 20, body: '#E4EEFB', rim: MUSTARD, wall: '#9CC4E8', tile: '#8EB9E0' },
     { at: 30, body: '#EADFF5', rim: ROSE, wall: '#B79BD0', tile: '#AC8EC8' },
+    // Bought with buttons
+    { id: 'dots', cost: 80, body: '#FFF4DC', rim: SKY, wall: '#FBC9A6', tile: '#F5F0D8', pat: 'dots' },
+    { id: 'hearts', cost: 160, body: '#FFE3E4', rim: CORAL, wall: '#F9C4C9', tile: '#EE8E95', pat: 'hearts' },
+    { id: 'stars', cost: 280, body: '#E7E0FA', rim: PLUM, wall: '#AFC2F0', tile: '#FFF1B0', pat: 'stars' },
+    { id: 'candy', cost: 450, body: '#FFFFFF', rim: ROSE, wall: '#FFD9E4', tile: '#B8E6DA', pat: 'candy' },
+    // Earned with snowflakes, winter only
+    { id: 'ginger', ev: 1, body: '#C98A52', rim: '#FFF4DC', wall: '#B9DDEB', tile: '#FFFFFF', pat: 'snow' },
+    { id: 'party', ev: 1, body: '#FFE7A3', rim: '#3D3560', wall: '#C7B6EA', tile: '#F4B63F', pat: 'party' },
   ];
 
   // ---------- thread lettering: single-stroke letters on a 4 x 6 grid ----------
@@ -32,27 +40,40 @@
     7: 'M0 0H4L1.4 6', 8: 'M2 2.8C.9 2.8 .3 2.2 .3 1.4C.3 .6 .9 0 2 0C3.1 0 3.7 .6 3.7 1.4C3.7 2.2 3.1 2.8 2 2.8C.8 2.8 0 3.4 0 4.4C0 5.4 .8 6 2 6C3.2 6 4 5.4 4 4.4C4 3.4 3.2 2.8 2 2.8Z',
     9: 'M.6 5.7C2.5 5.7 4 4 4 2C4 .8 3.2 0 2 0C.8 0 0 .8 0 1.9C0 3 .8 3.7 1.9 3.7C2.9 3.7 3.7 3.2 4 2.2',
     '+': 'M0 3H3M1.5 1.5V4.5', '-': 'M0 3H2', ':': 'M0 1.8V1.9M0 4.6V4.7', '/': 'M2.6 0L0 6', '!': 'M0 0V3.9M0 5.9V6', '.': 'M0 5.9V6', ',': 'M.1 5.9L-.3 6.9',
+    '?': 'M.1 1.5C.2 .5 .9 0 1.9 0C3 0 3.8 .6 3.8 1.6C3.8 2.9 1.9 3 1.9 4.2M1.9 5.9V6', '\u00a1': 'M0 2.1V6M0 0V.1', '\u00bf': 'M3.7 4.5C3.6 5.5 2.9 6 1.9 6C.8 6 0 5.4 0 4.4C0 3.1 1.9 3 1.9 1.8M1.9 .1V0', "'": 'M0 0V1.4',
+    // Cyrillic letters that do not look like Latin ones
+    '\u0411': 'M3.7 0H0V6H2.3C3.3 6 4 5.4 4 4.3C4 3.2 3.3 2.6 2.3 2.6H0', '\u0413': 'M3.4 0H0V6', '\u0414': 'M.8 5L1.6 0H3.6V5M0 6.6V5H4.4V6.6', '\u0416': 'M2.5 0V6M0 0L2.5 3L5 0M0 6L2.5 3L5 6',
+    '\u0418': 'M0 0V6L4 0V6', '\u041b': 'M0 6C.8 5.8 1 5 1.2 3.4L1.6 0H4V6', '\u041f': 'M0 6V0H4V6', '\u0423': 'M0 0L2.1 3.7M4 0L1.6 4.9C1.2 5.7 .8 6 .2 6', '\u0424': 'M2.4 0V6M2.4 1C.9 1 0 1.8 0 3C0 4.2 .9 5 2.4 5C3.9 5 4.8 4.2 4.8 3C4.8 1.8 3.9 1 2.4 1Z',
+    '\u0426': 'M0 0V6H3.6V0M3.6 6H4.4V7', '\u0427': 'M0 0V2C0 3 .7 3.5 1.7 3.5H4M4 0V6', '\u0428': 'M0 0V6H5V0M2.5 0V6', '\u0429': 'M0 0V6H5V0M2.5 0V6M5 6H5.8V7',
+    '\u042a': 'M0 0H1.2V6H2.9C3.9 6 4.5 5.4 4.5 4.4C4.5 3.4 3.9 2.8 2.9 2.8H1.2', '\u042b': 'M0 0V6H1.6C2.6 6 3.2 5.4 3.2 4.4C3.2 3.4 2.6 2.8 1.6 2.8H0M4.6 0V6', '\u042c': 'M0 0V6H2.2C3.3 6 4 5.4 4 4.4C4 3.4 3.3 2.8 2.2 2.8H0',
+    '\u042d': 'M.1 1.2C.5 .4 1.2 0 2 0C3.3 0 4 .9 4 2.2V3.8C4 5.1 3.3 6 2 6C1.2 6 .5 5.6 .1 4.8M1.3 2.9H4', '\u042e': 'M0 0V6M0 3H1.4M3.4 0C2.1 0 1.4 .9 1.4 2.2V3.8C1.4 5.1 2.1 6 3.4 6C4.7 6 5.4 5.1 5.4 3.8V2.2C5.4 .9 4.7 0 3.4 0Z', '\u042f': 'M4 6V0H1.7C.6 0 0 .7 0 1.7C0 2.7 .6 3.4 1.7 3.4H4M2.1 3.4L0 6',
   };
-  const W = { I: 0, J: 3, L: 3.4, E: 3.6, F: 3.6, M: 5, W: 5.6, 1: 1.5, '+': 3, '-': 2, ':': 0, '/': 2.6, '!': 0, '.': 0, ',': 0, ' ': 1.4 };
+  const LOOKALIKE = { '\u0410': 'A', '\u0412': 'B', '\u0415': 'E', '\u0417': '3', '\u041a': 'K', '\u041c': 'M', '\u041d': 'H', '\u041e': 'O', '\u0420': 'P', '\u0421': 'C', '\u0422': 'T', '\u0425': 'X', '\u2019': "'" };
+  // Accents, drawn around the middle of the letter before them.
+  const MARKS = { '\u0301': 'M-.4 -1L.6 -1.9', '\u0300': 'M.4 -1L-.6 -1.9', '\u0302': 'M-.8 -1L0 -1.8L.8 -1', '\u0303': 'M-1 -1.1C-.5 -1.9 .4 -.8 1 -1.6', '\u0308': 'M-.7 -1.4V-1.3M.7 -1.4V-1.3', '\u0306': 'M-.9 -1.8C-.7 -1 .7 -1 .9 -1.8', '\u0327': 'M0 6.5C.8 6.7 .6 7.6 -.3 7.4' };
+  const markP = {}; for (const k in MARKS) markP[k] = new Path2D(MARKS[k]);
+  const known = new Map();
+  function letters(s) { s = String(s); let v = known.get(s); if (!v) { v = [...s.toUpperCase().normalize('NFD')].map((c) => LOOKALIKE[c] || c); if (known.size > 400) known.clear(); known.set(s, v); } return v; }
+  const W = { I: 0, J: 3, L: 3.4, E: 3.6, F: 3.6, M: 5, W: 5.6, 1: 1.5, '+': 3, '-': 2, ':': 0, '/': 2.6, '!': 0, '.': 0, ',': 0, ' ': 1.4, '?': 3.8, '\u00a1': 0, '\u00bf': 3.8, "'": 0, '\u0413': 3.4, '\u0414': 4.4, '\u0416': 5, '\u0424': 4.8, '\u0426': 4.4, '\u0428': 5, '\u0429': 5.8, '\u042a': 4.5, '\u042b': 4.6, '\u042e': 5.4 };
   const gw = (ch) => (ch in W ? W[ch] : 4);
   const GAP = 2.05;
   const glyph = {}; for (const k in F) glyph[k] = new Path2D(F[k]);
   function textWidth(str, size) {
-    str = String(str).toUpperCase(); let w = 0;
-    for (const ch of str) w += gw(ch) + GAP;
+    let w = 0; for (const ch of letters(str)) if (!MARKS[ch]) w += gw(ch) + GAP;
     return (w - GAP) * size / 6;
   }
   // size is the capital height. y is the middle of the letters.
   function text(ctx, str, x, y, size, color, align, weight) {
-    str = String(str).toUpperCase();
     const k = size / 6, w = textWidth(str, size);
     let gx = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
     ctx.save();
     ctx.strokeStyle = color; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = weight || 1.12;
     ctx.translate(gx, y - size / 2); ctx.scale(k, k);
-    for (const ch of str) {
+    let back = 0;
+    for (const ch of letters(str)) {
+      if (MARKS[ch]) { ctx.translate(-back, 0); ctx.stroke(markP[ch]); ctx.translate(back, 0); continue; }
       if (glyph[ch]) ctx.stroke(glyph[ch]);
-      ctx.translate(gw(ch) + GAP, 0);
+      ctx.translate(gw(ch) + GAP, 0); back = gw(ch) / 2 + GAP;
     }
     ctx.restore();
   }
@@ -205,6 +226,9 @@
     check: 'M-.7 .05L-.2 .55L.75 -.55', again: 'M.62 -.42A.75 .75 0 1 0 .75 .1M.7 -.85V-.38H.24',
     lock: 'M-.55 -.05H.55V.75H-.55ZM-.35 -.05V-.38C-.35 -.9 .35 -.9 .35 -.38V-.05M0 .28V.42',
     ad: 'M-.85 -.6H.85V.6H-.85ZM-.2 -.28V.28L.3 0Z', next: 'M-.4 -.65L.35 0L-.4 .65',
+    swap: 'M-.8 -.35H.7M.35 -.75L.75 -.35L.35 .02M.8 .4H-.7M-.35 0L-.75 .4L-.35 .8', soap: 'M-.7 .1H.7V.75H-.7ZM-.35 -.35A.2 .2 0 1 0 -.34 -.36M.25 -.6A.28 .28 0 1 0 .26 -.61',
+    bag: 'M-.75 -.15H.75L.55 .75H-.55ZM-.45 -.15C-.45 -.85 .45 -.85 .45 -.15M-.2 .1V.5M.2 .1V.5', gift: 'M-.75 -.3H.75V0H-.75ZM-.62 0V.75H.62V0M0 -.3V.75M0 -.3C-.2 -.9 -.75 -.75 -.5 -.3M0 -.3C.2 -.9 .75 -.75 .5 -.3',
+    flake: 'M0 -.85V.85M-.74 -.42L.74 .42M-.74 .42L.74 -.42M-.22 -.75L0 -.5L.22 -.75M-.22 .75L0 .5L.22 .75', shop: 'M-.7 -.1V.75H.7V-.1M-.85 -.7H.85L.75 -.1C.5 .15 .25 .05 .25 -.1C.1 .1 -.1 .1 -.25 -.1C-.25 .05 -.5 .15 -.75 -.1Z',
     calendar: 'M-.7 -.55H.7V.75H-.7ZM-.7 -.15H.7M-.35 -.8V-.4M.35 -.8V-.4M-.3 .3L-.05 .52L.35 .1',
     spin: 'M.62 -.42A.75 .75 0 1 0 .75 .1M.7 -.85V-.38H.24M-.22 -.22H.22V.22H-.22Z',
   };
@@ -224,5 +248,34 @@
     ctx.fill(rr(-0.36, -1, 0.72, 2, 0.24)); ctx.stroke(rr(-0.36, -1, 0.72, 2, 0.24)); ctx.lineWidth = 0.14; ctx.beginPath(); ctx.moveTo(-0.36, -0.1); ctx.lineTo(0.36, -0.1); ctx.moveTo(0, 0.1); ctx.lineTo(0, 0.95); ctx.stroke(); ctx.restore();
   }
 
-  window.Art = { PAL, PAINTS, ITEM_COLOR, text, fitText, textWidth, logo, item, icon, hand, peg, star, rr, clearCache };
+  // A sewing button: the money of the game.
+  function coin(ctx, x, y, r) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(r / 10, r / 10); ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.fillStyle = MUSTARD; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,244,220,.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, 6.2, 0, 7); ctx.stroke(); ctx.fillStyle = INK;
+    for (const [a, b] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) { ctx.beginPath(); ctx.arc(a, b, 1.15, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  // The Sock Eater. eyes(): how awake it is, 0..1. jaws(): 0 open, 1 shut.
+  function eyes(ctx, x, y, r, wake, look, blink) {
+    for (const side of [-1, 1]) {
+      ctx.save(); ctx.translate(x + side * r * 1.15, y); ctx.rotate(side * 0.22); const h = r * (0.25 + 0.75 * wake) * (1 - blink);
+      ctx.shadowColor = '#FFD84A'; ctx.shadowBlur = r * wake; ctx.fillStyle = wake > 0.75 ? '#FF5B3A' : '#FFD84A'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.86, Math.max(1, h), 0, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      if (h > r * 0.2) { ctx.fillStyle = '#15101F'; ctx.beginPath(); ctx.ellipse(look * r * 0.34, h * 0.08, r * 0.17, h * 0.74, 0, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+  function jaws(ctx, x, y, r, shut) {
+    const gap = r * 1.5 * (1 - shut);
+    for (const side of [-1, 1]) {
+      ctx.save(); ctx.translate(x, y + side * gap * 0.62); ctx.scale(1, side);
+      ctx.fillStyle = '#5B4290'; ctx.strokeStyle = INK; ctx.lineWidth = r * 0.09; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-r * 1.5, 0); ctx.quadraticCurveTo(-r * 1.4, r * 1.5, 0, r * 1.55); ctx.quadraticCurveTo(r * 1.4, r * 1.5, r * 1.5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // stitched patches and a red gum: it is made of the clothes it ate
+      ctx.fillStyle = CORAL; ctx.beginPath(); ctx.moveTo(-r * 1.42, 0); ctx.quadraticCurveTo(0, r * 0.62, r * 1.42, 0); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.setLineDash([r * 0.16, r * 0.13]); ctx.strokeStyle = 'rgba(255,244,220,.65)'; ctx.lineWidth = r * 0.05; ctx.beginPath(); ctx.moveTo(-r * 1.2, r * 0.62); ctx.quadraticCurveTo(0, r * 1.75, r * 1.2, r * 0.62); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = CREAM; ctx.strokeStyle = INK; ctx.lineWidth = r * 0.07;
+      for (let i = -3; i < 3; i++) { const a = i * r * 0.47 + (side > 0 ? 0 : r * 0.12); ctx.beginPath(); ctx.moveTo(a, r * 0.08); ctx.lineTo(a + r * 0.235, -r * 0.42); ctx.lineTo(a + r * 0.47, r * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+  window.Art = { coin, eyes, jaws, heart, PAL, PAINTS, ITEM_COLOR, text, fitText, textWidth, logo, item, icon, hand, peg, star, rr, clearCache };
 })();

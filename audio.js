@@ -63,6 +63,17 @@
         s.onended = () => { if (jingle === s) { jingle = null; musicTo(VOL.music, 1.2); } };
       }
     },
+    // Made on the spot, no file: 'beat' is a heartbeat, 'growl' the Sock Eater, 'crunch' its bite.
+    tone(kind) {
+      if (!ctx || !unlocked || silent()) return;
+      const t = ctx.currentTime, hum = (type, f0, f1, at, len, vol) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + len);
+        g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); o.connect(g); g.connect(ctx.destination); o.start(t + at); o.stop(t + at + len + 0.02);
+      };
+      if (kind === 'beat') { hum('sine', 92, 48, 0, 0.14, 0.6); hum('sine', 78, 42, 0.19, 0.16, 0.45); }
+      if (kind === 'growl') { hum('sawtooth', 74, 41, 0, 0.6, 0.16); hum('square', 69, 37, 0.03, 0.55, 0.07); }
+      if (kind === 'crunch') for (let i = 0; i < 5; i++) hum('square', 150 - i * 14, 46, i * 0.055, 0.07, 0.2);
+    },
     // A new run cuts the end jingle short and brings the music back.
     calm() { if (jingle) { stopJingle(); musicTo(VOL.music, 0.6); } },
     setMuted(v) { muted = v; apply(); },

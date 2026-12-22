@@ -5,6 +5,7 @@
   // AdsGram rewarded block id, from partner.adsgram.ai (public, not a secret).
   const ADSGRAM_BLOCK_ID = '67166';
   const BOT_LINK = 'https://t.me/TumbleTogsBot/play';
+  const linkFor = (param) => BOT_LINK + (param ? '?startapp=' + param : '');
   // [/not-playgama]
   const TITLE = 'Tumble Togs', SAVE_KEY = 'tumble_togs_save';
 
@@ -20,10 +21,12 @@
     interstitial: null, // () => Promise, set only on hosts that show an ad between runs
     onPause: null, onAudio: null, // set by the game: host asks to pause / mute
     haptic(kind) {},
-    language: 'en',               // only ever set by the host, never read from the browser
+    language: 'en',               // set by the host; on our own page and in Telegram also read from the player's settings
+    dare: '',                     // challenge in the link that opened the game, untrusted text
     loadingProgress(pct) {},
     shareAvailable: false,
-    share(text) {},
+    share(text, param) {},
+    addHome: null,                // () => void, when the host can put the game on the home screen
   };
 
   // ---------- saved progress ----------
@@ -36,8 +39,10 @@
     write: (json) => Promise.resolve().then(() => localStorage.setItem(SAVE_KEY, json)),
   };
   P.shareAvailable = !!(BOT_LINK && navigator.share);
-  P.share = (text) => {
-    if (navigator.share) navigator.share({ title: TITLE, text, url: BOT_LINK }).catch(() => {});
+  P.language = String(new URLSearchParams(location.search).get('lang') || navigator.language || 'en').slice(0, 2).toLowerCase();
+  P.dare = new URLSearchParams(location.search).get('c') || '';
+  P.share = (text, param) => {
+    if (navigator.share) navigator.share({ title: TITLE, text, url: linkFor(param) }).catch(() => {});
   };
   // [/not-playgama]
   P.useBackend = (b) => { backend = b; };
@@ -87,8 +92,12 @@
             else if (kind === 'drop') h.selectionChanged();
           };
           P.shareAvailable = !!BOT_LINK;
-          P.share = (text) => {
-            const url = 'https://t.me/share/url?url=' + encodeURIComponent(BOT_LINK) + '&text=' + encodeURIComponent(text);
+          const start = tg.initDataUnsafe || {};
+          if (start.start_param) P.dare = String(start.start_param);
+          if (start.user && start.user.language_code) P.language = String(start.user.language_code).slice(0, 2).toLowerCase();
+          if (tg.addToHomeScreen && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) P.addHome = () => { try { tg.addToHomeScreen(); } catch (e) {} };
+          P.share = (text, param) => {
+            const url = 'https://t.me/share/url?url=' + encodeURIComponent(linkFor(param)) + '&text=' + encodeURIComponent(text);
             if (tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
           };
         }
@@ -115,7 +124,7 @@
   // CrazyGames: their SDK is filled in for the Full Launch build (sdk loaded by their page).
   if (window.CrazyGames && window.CrazyGames.SDK) {
     const sdk = window.CrazyGames.SDK;
-    P.name = 'crazygames';
+    P.name = 'crazygames'; P.language = 'en'; P.dare = '';
     P.shareAvailable = false;
     P.init = () => sdk.init().catch(() => {});
     P.loadingStop = () => { try { sdk.game.loadingStop(); } catch (e) {} };
