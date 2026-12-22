@@ -21,7 +21,7 @@
     interstitial: null, // () => Promise, set only on hosts that show an ad between runs
     onPause: null, onAudio: null, // set by the game: host asks to pause / mute
     haptic(kind) {},
-    language: 'en',               // set by the host; on our own page and in Telegram also read from the player's settings
+    language: 'en',               // set by the host; elsewhere also read from the player's settings
     dare: '',                     // challenge in the link that opened the game, untrusted text
     loadingProgress(pct) {},
     shareAvailable: false,
