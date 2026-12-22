@@ -47,9 +47,11 @@
       if (!AC) return Promise.resolve();
       try { ctx = new AC(); } catch (e) { return Promise.resolve(); }
       const names = Object.keys(FILES).filter((n) => n !== 'music');
-      let done = 0;
-      return Promise.all(names.map((n) => fetchSound(n).then(() => { done++; if (onProgress) onProgress(done / names.length); })))
-        .then(() => { fetchSound('music').then(apply); });   // long file: it joins when ready
+      let done = 0, open = true;
+      const all = Promise.all(names.map((n) => fetchSound(n).then(() => { done++; if (open && onProgress) onProgress(done / names.length); })));
+      // A sound that never answers must not freeze the game: late sounds join when they arrive.
+      return Promise.race([all, new Promise((ok) => setTimeout(ok, 5000))])
+        .then(() => { open = false; fetchSound('music').then(apply); });   // long file: it joins when ready
     },
     unlock() { if (!unlocked && ctx) { unlocked = true; apply(); } },   // first tap or key
     play(name, rate) {

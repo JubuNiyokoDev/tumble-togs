@@ -922,7 +922,8 @@
     };
   }
 
-  Platform.init().then(() => S.load()).then(() => {
+  // A host that never answers must not freeze the game.
+  Promise.race([Platform.init(), new Promise((ok) => setTimeout(ok, 8000))]).catch(() => {}).then(() => S.load()).then(() => {
     readSave(); T = Object.assign({}, WORDS.en, WORDS[Platform.language]); dare = Platform.dare ? readDare(Platform.dare) : null; try { document.documentElement.lang = WORDS[Platform.language] ? Platform.language : 'en'; } catch (e) {}
     Platform.loadingProgress(30); Sound.setMuted(save.muted); hidden();
     return Sound.load((k) => Platform.loadingProgress(30 + 60 * k));
