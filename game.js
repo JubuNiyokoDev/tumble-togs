@@ -21,7 +21,7 @@
     save = { load: S.get('load', 1), best: S.get('best', 0), seen: S.get('seen', 1), days: S.get('days', {}), paint: S.get('paint', 0),
       streak: S.get('streak', { last: '', n: 0, best: 0 }), muted: S.get('muted', false), runs: S.get('runs', {}),
       coins: S.get('coins', 20), packs: S.get('packs', { swap: 1, soap: 1, spin: 1 }), owned: S.get('owned', []), wins: S.get('wins', 0), gift: S.get('gift', { last: '', n: 0 }),
-      jobs: S.get('jobs', { day: '', have: [0, 0, 0], paid: [false, false, false] }), ev: S.get('ev', { id: '', n: 0, got: 0 }), dares: S.get('dares', { day: '', beaten: [] }), met: S.get('met', false) };
+      jobs: S.get('jobs', { day: '', have: [0, 0, 0], paid: [false, false, false] }), ev: S.get('ev', { id: '', n: 0, got: 0 }), dares: S.get('dares', { day: '', beaten: [] }), met: S.get('met', false), invite: S.get('invite', { got: false, sent: '' }) };
   }
   function put(k) { S.set(k, save[k]); }
   function streakNow() {
@@ -287,6 +287,16 @@
   }
   function puff(x, y) { for (let i = 0; i < 9; i++) { const a = rand(0, 6.28), s = rand(30, 150); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, a, w: 0, z: rand(9, 20), life: rand(0.35, 0.65), color: P.LINT, k: 1 }); } }
 
+  // Sending a challenge pays once a day; a new player who comes through one starts with a gift.
+  const SEND_PAY = 10, WELCOME_PAY = 15, sendPays = () => save.invite.sent !== today();
+  function sendDare() {
+    Platform.share(dareText(), dareParam()); if (!sendPays()) return;
+    save.invite.sent = today(); put('invite'); gain(SEND_PAY); say('+' + SEND_PAY); Sound.play('fresh');
+  }
+  function welcome() {
+    if (!dare || save.invite.got || save.load > 1 || save.best) return;
+    save.invite.got = true; put('invite'); gain(WELCOME_PAY); say(T.friendGift + ' +' + WELCOME_PAY);
+  }
   function beatDare() {
     dareDone = true; pops.push({ x: 0, y: 0, t: -0.2, s: T.youWin, z: 60, big: 1 }); Sound.play('fresh'); party();
     if (save.dares.day === today() || save.dares.beaten.includes(dare.v)) return;           // one prize a day, one per challenge
@@ -677,7 +687,7 @@
       if (ad) { button('ad', 0, y, bw, bh, P.TEAL, rescue, () => { A.icon(ctx, 'ad', -bw / 2 + 62, 0, 30, P.CREAM, 0.2); A.fitText(ctx, T.ad, 34, -14, 27, 320, P.CREAM, 'center', 1.4); A.fitText(ctx, G.out ? T.adDrops : mode === 'free' && basket ? T.adSaves : T.adGives, 34, 19, 18, 320, P.CREAM, 'center', 1.25); }); y += gap; }
       if (panel === 'won') { big('next', T.nextLoad, P.TEAL, () => between(nextLoad), 'next'); if (dbl) big('double', T.adDouble, P.CORAL, doubleIt, 'ad'); }
       else big('again', T.again, P.CORAL, () => between(() => begin(mode, true)), 'again');
-      if (dare) big('dare', mode === 'daily' ? T.shareDay : T.dare, P.SKY, () => Platform.share(dareText(), dareParam()), 'share');
+      if (dare) big('dare', (mode === 'daily' ? T.shareDay : T.dare) + (sendPays() ? '  +' + SEND_PAY : ''), P.SKY, sendDare, 'share');
       big('gohome', T.home, P.PLUM, goHome, 'home');
     }
     ctx.restore();
@@ -929,7 +939,7 @@
     Platform.loadingProgress(60); Sound.setMuted(save.muted); hidden();
     Sound.load();   // not awaited: the game starts at once and each sound joins when it arrives
   }).then(() => {
-    resize();
+    resize(); welcome();
     if (save.load === 1) { dareWait = !!dare; begin('load'); }                 // first visit: straight into the first load
     else if (dare) sheet('dare'); else if (giftReady()) sheet('gift');
     last = performance.now(); draw(); Platform.loadingProgress(100);
