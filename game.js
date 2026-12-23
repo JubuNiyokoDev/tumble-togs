@@ -335,7 +335,8 @@
     const end = (ok) => { busy = false; Sound.hold('ad', false); last = performance.now(); then(ok); };
     show().then(end, () => end(false));
   }
-  function between(next) { if (Platform.interstitial) withAd(Platform.interstitial, next); else next(); }
+  const FIRST_AD = 90000;   // ms after opening: a new player gets time to like the game first
+  function between(next) { if (Platform.interstitial && performance.now() > FIRST_AD) withAd(Platform.interstitial, next); else next(); }
   function rescue() {
     if (!canRescue()) return;
     withAd(Platform.rewarded, (ok) => {
@@ -925,13 +926,15 @@
   // A host that never answers must not freeze the game.
   Promise.race([Platform.init(), new Promise((ok) => setTimeout(ok, 8000))]).catch(() => {}).then(() => S.load()).then(() => {
     readSave(); T = Object.assign({}, WORDS.en, WORDS[Platform.language]); dare = Platform.dare ? readDare(Platform.dare) : null; try { document.documentElement.lang = WORDS[Platform.language] ? Platform.language : 'en'; } catch (e) {}
-    Platform.loadingProgress(30); Sound.setMuted(save.muted); hidden();
-    return Sound.load((k) => Platform.loadingProgress(30 + 60 * k));
+    Platform.loadingProgress(60); Sound.setMuted(save.muted); hidden();
+    Sound.load();   // not awaited: the game starts at once and each sound joins when it arrives
   }).then(() => {
     resize();
     if (save.load === 1) { dareWait = !!dare; begin('load'); }                 // first visit: straight into the first load
     else if (dare) sheet('dare'); else if (giftReady()) sheet('gift');
     last = performance.now(); draw(); Platform.loadingProgress(100);
-    requestAnimationFrame((t) => { frame(t); ready = true; Platform.loadingStop(); if (screen === 'play') Platform.gameplayStart(); });
+    // Ready now, not in requestAnimationFrame: a host that hides the game until it is ready would wait forever.
+    ready = true; Platform.loadingStop(); if (screen === 'play') Platform.gameplayStart();
+    requestAnimationFrame(frame);
   });
 })();
