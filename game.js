@@ -289,11 +289,16 @@
 
   // Sending a challenge pays once a day; a new player who comes through one starts with a gift.
   const SEND_PAY = 10, WELCOME_PAY = 15, sendPays = () => save.invite.sent !== today();
+  Platform.onCopied = () => say(T.copied);
   function sendDare() {
-    Platform.share(dareText(), dareParam()); if (!sendPays()) return;
+    Promise.resolve(Platform.share(dareText(), dareParam())).then((ok) => { if (ok !== false) paySend(); });   // hosts that cannot tell count as sent
+  }
+  function paySend() {
+    if (!sendPays()) return;
     save.invite.sent = today(); put('invite'); gain(SEND_PAY); say('+' + SEND_PAY); Sound.play('fresh');
   }
   function welcome() {
+    if (dare && save.load === 1) say(T.friend + ' ' + fmt(dare.v));   // a first visit starts in load 1: the sheet with the score comes later
     if (!dare || save.invite.got || save.load > 1 || save.best) return;
     save.invite.got = true; put('invite'); gain(WELCOME_PAY); say(T.friendGift + ' +' + WELCOME_PAY);
   }
@@ -944,6 +949,7 @@
     else if (dare) sheet('dare'); else if (giftReady()) sheet('gift');
     last = performance.now(); draw(); Platform.loadingProgress(100);
     // Ready now, not in requestAnimationFrame: a host that hides the game until it is ready would wait forever.
+    const cover = document.getElementById('load'); if (cover) cover.remove();
     ready = true; Platform.loadingStop(); if (screen === 'play') Platform.gameplayStart();
     requestAnimationFrame(frame);
   });

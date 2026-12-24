@@ -19,15 +19,21 @@
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   body { position: fixed; inset: 0; }
   canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; outline: none; }
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; pointer-events: none;
+    font: 800 38px/1 ui-rounded, "Trebuchet MS", system-ui, sans-serif; color: #2C2446; background: #F6D9A8; }
+  #load i { box-sizing: border-box; width: 72px; height: 72px; border: 9px solid #EE6352; border-radius: 50%; background: #3D3560; position: relative; animation: turn 1s linear infinite; }
+  #load i:after { content: ""; position: absolute; left: 21px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: #F4B63F; }
+  @keyframes turn { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<script src="platform.js?v=6"></script>
-<script src="words.js?v=6"></script>
-<script src="core.js?v=6"></script>
-<script src="audio.js?v=6"></script>
-<script src="art.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<div id="load">Tumble Togs<i></i></div>
+<script src="platform.js?v=7"></script>
+<script src="words.js?v=7"></script>
+<script src="core.js?v=7"></script>
+<script src="audio.js?v=7"></script>
+<script src="art.js?v=7"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
   // AdsGram rewarded block id, from partner.adsgram.ai (public, not a secret).
   const ADSGRAM_BLOCK_ID = '67166';
   const BOT_LINK = 'https://t.me/TumbleTogsBot/play';
+  const WEB_LINK = 'https://jubuniyokodev.github.io/tumble-togs/';   // opens anywhere, no Telegram needed
   const linkFor = (param) => BOT_LINK + (param ? '?startapp=' + param : '');
   // [/not-playgama]
   const TITLE = 'Tumble Togs', SAVE_KEY = 'tumble_togs_save';
@@ -25,6 +26,7 @@
     dare: '',                     // challenge in the link that opened the game, untrusted text
     loadingProgress(pct) {},
     shareAvailable: false,
+    onCopied: null,               // set by the game: the challenge was copied, not shared
     share(text, param) {},
     addHome: null,                // () => void, when the host can put the game on the home screen
   };
@@ -38,12 +40,26 @@
     read: () => Promise.resolve().then(() => localStorage.getItem(SAVE_KEY)),
     write: (json) => Promise.resolve().then(() => localStorage.setItem(SAVE_KEY, json)),
   };
-  P.shareAvailable = !!(BOT_LINK && navigator.share);
+  P.shareAvailable = true;
   P.language = String(new URLSearchParams(location.search).get('lang') || navigator.language || 'en').slice(0, 2).toLowerCase();
   P.dare = new URLSearchParams(location.search).get('c') || '';
   P.share = (text, param) => {
-    if (navigator.share) navigator.share({ title: TITLE, text, url: linkFor(param) }).catch(() => {});
+    return sendLink(TITLE, text, WEB_LINK + (param ? '?c=' + param : ''));
   };
+  // No share sheet (most computers) or a frame that forbids it (itch.io): the message is copied instead.
+  function copyText(t) {
+    const old = () => {
+      const e = document.createElement('textarea'); e.value = t; e.style.cssText = 'position:fixed;left:-999px'; document.body.appendChild(e); e.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} e.remove(); return ok;
+    };
+    return navigator.clipboard ? navigator.clipboard.writeText(t).then(() => true).catch(old) : Promise.resolve(old());
+  }
+  // Resolves to true when the message left (or was copied), false when the player cancelled or nothing worked.
+  function sendLink(title, text, url) {
+    const copy = () => copyText(text + ' ' + url).then((ok) => { if (ok && P.onCopied) P.onCopied(); return !!ok; });
+    if (!navigator.share) return copy();
+    try { return navigator.share({ title, text, url }).then(() => true, (e) => (e && e.name === 'AbortError' ? false : copy())); } catch (e) { return copy(); }
+  }
   // [/not-playgama]
   P.useBackend = (b) => { backend = b; };
   let mem = {}, timer = 0, canWrite = false;
